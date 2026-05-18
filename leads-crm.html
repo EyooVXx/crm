@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Dossier · Web Redesign CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e0c;
+  --bg-2: #1a1815;
+  --bg-3: #25221d;
+  --ink: #ede8df;
+  --ink-dim: #8a8275;
+  --ink-faint: #4a463e;
+  --accent: #d97e3c;
+  --accent-hot: #f4a665;
+  --good: #7fae6a;
+  --bad: #c5523f;
+  --line: #2d2924;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle at 20% 0%, rgba(217, 126, 60, 0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 100%, rgba(217, 126, 60, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.serif { font-family: 'Fraunces', serif; font-weight: 400; }
+
+/* ============ HEADER ============ */
+header {
+  position: relative;
+  z-index: 1;
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-mark {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+}
+
+.brand-title {
+  font-family: 'Fraunces', serif;
+  font-size: 42px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.brand-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-top: 6px;
+}
+
+.stats {
+  display: flex;
+  gap: 32px;
+  align-items: flex-end;
+}
+
+.stat {
+  text-align: right;
+}
+
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ============ TOOLBAR ============ */
+.toolbar {
+  position: relative;
+  z-index: 1;
+  padding: 20px 40px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 6px 14px;
+  border-radius: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.chip.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.search {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  min-width: 180px;
+  flex: 1;
+  max-width: 280px;
+  margin-left: auto;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 8px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hot);
+}
+
+/* ============ MAIN LAYOUT ============ */
+.layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: calc(100vh - 200px);
+}
+
+@media (min-width: 1100px) {
+  .layout { grid-template-columns: 480px 1fr; }
+}
+
+/* ============ LEAD LIST ============ */
+.lead-list {
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+
+.lead-empty {
+  padding: 60px 32px;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.lead-empty-icon {
+  font-family: 'Fraunces', serif;
+  font-size: 80px;
+  line-height: 1;
+  margin-bottom: 16px;
+  color: var(--ink-faint);
+}
+
+.lead-empty-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 22px;
+  color: var(--ink-dim);
+  margin-bottom: 8px;
+}
+
+.lead-empty-sub {
+  font-size: 12px;
+  color: var(--ink-faint);
+  margin-bottom: 24px;
+  line-height: 1.6;
+}
+
+.lead-card {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  position: relative;
+}
+
+.lead-card:hover { background: var(--bg-2); }
+
+.lead-card.active {
+  background: var(--bg-2);
+}
+
+.lead-card.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+.lead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.lead-name {
+  font-family: 'Fraunces', serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.score {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.score-num.bad { color: var(--bad); }
+.score-num.mid { color: var(--accent-hot); }
+.score-num.good { color: var(--good); }
+.score-tot { color: var(--ink-faint); font-size: 14px; }
+
+.lead-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.lead-niche::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.lead-status {
+  display: inline-block;
+  font-size: 9px;
+  padding: 3px 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.status-cold { background: var(--bg-3); color: var(--ink-dim); }
+.status-contacted { background: rgba(217, 126, 60, 0.15); color: var(--accent-hot); border: 1px solid var(--accent); }
+.status-reply { background: rgba(127, 174, 106, 0.15); color: var(--good); border: 1px solid var(--good); }
+.status-closed-won { background: var(--good); color: var(--bg); font-weight: 700; }
+.status-closed-lost { background: var(--bg-3); color: var(--bad); border: 1px solid var(--bad); }
+
+/* ============ DETAIL PANE ============ */
+.detail {
+  padding: 40px 48px;
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+
+.detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ink-faint);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 22px;
+  text-align: center;
+  padding: 40px;
+  min-height: 400px;
+}
+
+.detail-empty-icon {
+  font-size: 80px;
+  margin-bottom: 16px;
+  color: var(--ink-faint);
+  font-family: 'Fraunces', serif;
+}
+
+.detail-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+}
+
+.detail-name {
+  font-family: 'Fraunces', serif;
+  font-size: 48px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 12px;
+  padding-right: 100px;
+}
+
+.detail-actions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.btn-icon {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  width: 36px;
+  height: 36px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-icon:hover { border-color: var(--accent); color: var(--accent); }
+.btn-icon.danger:hover { border-color: var(--bad); color: var(--bad); }
+
+.detail-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+
+.detail-meta a { color: var(--accent); text-decoration: none; }
+.detail-meta a:hover { text-decoration: underline; }
+
+/* ============ SCORE GAUGE ============ */
+.gauge-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.gauge {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-3);
+  position: relative;
+}
+
+.gauge-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bad), var(--accent), var(--good));
+}
+
+.gauge-marker {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
+}
+
+.gauge-label {
+  font-size: 10px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ============ SECTIONS ============ */
+.section {
+  margin-bottom: 36px;
+}
+
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 14px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.section-body {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.section-body.empty {
+  color: var(--ink-faint);
+  font-style: italic;
+}
+
+.flaw-list {
+  list-style: none;
+  padding: 0;
+}
+
+.flaw-list li {
+  padding: 10px 0 10px 22px;
+  position: relative;
+  border-bottom: 1px dashed var(--line);
+}
+
+.flaw-list li:last-child { border-bottom: none; }
+
+.flaw-list li::before {
+  content: '✗';
+  position: absolute;
+  left: 0;
+  color: var(--bad);
+  font-weight: 700;
+}
+
+/* ============ PROMPT BOX ============ */
+.prompt-box {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 24px;
+  position: relative;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.prompt-box::before {
+  content: '$';
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.prompt-box-inner {
+  padding-left: 16px;
+}
+
+.btn-copy {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-copy.copied {
+  background: var(--good);
+  color: var(--bg);
+  border-color: var(--good);
+}
+
+/* ============ STATUS + NOTES ============ */
+.status-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.status-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.status-btn:hover { border-color: var(--accent); color: var(--ink); }
+.status-btn.active.cold { background: var(--ink-dim); color: var(--bg); border-color: var(--ink-dim); }
+.status-btn.active.contacted { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.status-btn.active.reply { background: var(--good); color: var(--bg); border-color: var(--good); }
+.status-btn.active.closed-won { background: var(--good); color: var(--bg); border-color: var(--good); font-weight: 700; }
+.status-btn.active.closed-lost { background: var(--bad); color: var(--bg); border-color: var(--bad); }
+
+textarea, input[type="text"], input[type="email"], input[type="url"], input[type="tel"], input[type="number"], select {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 12px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+textarea:focus, input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%23d97e3c'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.save-hint {
+  font-size: 10px;
+  color: var(--ink-faint);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* ============ PITCH MODE ============ */
+.btn-pitch {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 12px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: background 0.15s ease;
+}
+
+.btn-pitch:hover { background: var(--accent-hot); }
+
+.pitch-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 12, 0.97);
+  z-index: 100;
+  overflow-y: auto;
+  display: none;
+  padding: 60px 40px;
+}
+
+.pitch-overlay.open { display: block; }
+
+.pitch-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 60px;
+  position: relative;
+}
+
+.pitch-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pitch-close:hover { border-color: var(--accent); color: var(--accent); }
+
+.pitch-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.pitch-title {
+  font-family: 'Fraunces', serif;
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 24px;
+}
+
+.pitch-title em { color: var(--accent); font-style: italic; }
+
+.pitch-lede {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--ink-dim);
+  margin-bottom: 48px;
+  border-left: 3px solid var(--accent);
+  padding-left: 20px;
+}
+
+.pitch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+@media (max-width: 700px) {
+  .pitch-grid { grid-template-columns: 1fr; }
+  .pitch-title { font-size: 36px; }
+  .pitch-container { padding: 32px 24px; }
+}
+
+.pitch-col h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.pitch-col.bad h3 { color: var(--bad); }
+.pitch-col.good h3 { color: var(--good); }
+
+.pitch-col ul {
+  list-style: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.pitch-col ul li {
+  padding-left: 18px;
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.pitch-col.bad ul li::before { content: '×'; position: absolute; left: 0; color: var(--bad); font-weight: 700; }
+.pitch-col.good ul li::before { content: '+'; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+
+.pitch-cta {
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  padding: 32px;
+  text-align: center;
+}
+
+.pitch-cta-title {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.pitch-cta-sub {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-bottom: 20px;
+}
+
+.pitch-cta-price {
+  font-family: 'Fraunces', serif;
+  font-size: 42px;
+  color: var(--accent);
+  font-weight: 300;
+  margin-bottom: 16px;
+}
+
+.pitch-cta-price small {
+  font-size: 14px;
+  color: var(--ink-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ============ MODAL (add/edit) ============ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 12, 0.92);
+  z-index: 90;
+  display: none;
+  overflow-y: auto;
+  padding: 40px 20px;
+}
+
+.modal-overlay.open { display: block; }
+
+.modal {
+  max-width: 720px;
+  margin: 0 auto;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 48px;
+  position: relative;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+.modal-title {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  margin-bottom: 4px;
+}
+
+.modal-title em { color: var(--accent); font-style: italic; }
+
+.modal-sub {
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 28px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-row {
+  margin-bottom: 16px;
+}
+
+.form-row.full { grid-column: 1 / -1; }
+
+.form-label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.form-label .required { color: var(--accent); }
+
+.form-helper {
+  font-size: 10px;
+  color: var(--ink-faint);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .modal { padding: 32px 24px; }
+  .modal-title { font-size: 26px; }
+}
+
+/* ============ MAP MODAL ============ */
+.map-modal {
+  max-width: 1200px;
+  padding: 32px;
+}
+
+@media (max-width: 700px) {
+  .map-modal { padding: 20px; }
+}
+
+.map-niches {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.map-niches-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.map-niches-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.niche-chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.niche-chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.niche-chip.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.niche-chip .icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.map-location-hint {
+  font-size: 10px;
+  color: var(--ink-faint);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+.map-search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.map-search-bar input {
+  flex: 1;
+  min-width: 200px;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 16px;
+  height: 540px;
+}
+
+@media (max-width: 900px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+  #google-map {
+    height: 360px;
+  }
+  .map-results {
+    max-height: 360px;
+  }
+}
+
+#google-map {
+  width: 100%;
+  height: 100%;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  position: relative;
+  overflow: hidden;
+}
+
+#google-map.placeholder::before {
+  content: 'Map will appear here once you add your API key in settings.';
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-faint);
+  font-style: italic;
+  text-align: center;
+  padding: 40px;
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+}
+
+.map-results {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  overflow-y: auto;
+  height: 100%;
+}
+
+.map-results-empty {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--ink-faint);
+  font-style: italic;
+  font-family: 'Fraunces', serif;
+  font-size: 14px;
+}
+
+.result-card {
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.result-card:hover { background: var(--bg-2); }
+.result-card.active { background: var(--bg-2); border-left: 3px solid var(--accent); padding-left: 13px; }
+.result-card.already-added { opacity: 0.55; }
+
+.result-name {
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+  margin-bottom: 4px;
+  color: var(--ink);
+}
+
+.result-meta {
+  font-size: 10px;
+  color: var(--ink-dim);
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.result-meta-row { display: flex; gap: 8px; align-items: center; }
+.result-rating { color: var(--accent-hot); }
+.result-website-yes { color: var(--good); }
+.result-website-no { color: var(--bad); }
+
+.result-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 6px;
+}
+
+.result-action {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 5px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.result-action:hover { border-color: var(--accent); color: var(--accent); }
+.result-action.primary { border-color: var(--accent); color: var(--accent); }
+.result-action.primary:hover { background: var(--accent); color: var(--bg); }
+
+.map-status {
+  font-size: 11px;
+  color: var(--ink-dim);
+  padding: 8px 0;
+  font-style: italic;
+}
+
+.map-status.error { color: var(--bad); font-style: normal; }
+
+/* Settings link in toolbar */
+.btn-settings {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-settings:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Settings modal specific */
+.settings-modal {
+  max-width: 560px;
+}
+
+.api-key-status {
+  display: inline-block;
+  font-size: 10px;
+  padding: 3px 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+
+.api-key-status.set { background: rgba(127, 174, 106, 0.15); color: var(--good); border: 1px solid var(--good); }
+.api-key-status.missing { background: var(--bg-3); color: var(--ink-dim); }
+
+.api-help {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 16px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--ink-dim);
+  margin-top: 12px;
+}
+
+.api-help strong { color: var(--ink); }
+.api-help a { color: var(--accent); text-decoration: none; }
+.api-help a:hover { text-decoration: underline; }
+.api-help ol { padding-left: 18px; margin-top: 6px; }
+.api-help ol li { margin-bottom: 4px; }
+
+/* ============ TOAST ============ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--bg-2);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  padding: 14px 20px;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  z-index: 200;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.2s ease;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg-3); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+
+@media (max-width: 1099px) {
+  .lead-list { max-height: 50vh; }
+  .detail { max-height: none; }
+}
+
+@media (max-width: 600px) {
+  header { padding: 20px; }
+  .brand-title { font-size: 28px; }
+  .stat-num { font-size: 22px; }
+  .toolbar { padding: 14px 20px; }
+  .detail { padding: 28px 24px; }
+  .detail-name { font-size: 32px; padding-right: 90px; }
+  .stats { gap: 16px; }
+  .search { min-width: 0; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">Outreach Dossier</div>
+    <h1 class="brand-title">Cold <em>leads</em></h1>
+    <div class="brand-sub">— web redesign · pipeline tracker · pitch generator —</div>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-total">00</div>
+      <div class="stat-label">Total</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-contacted">00</div>
+      <div class="stat-label">In progress</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-won">00</div>
+      <div class="stat-label">Closed</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="btn btn-primary" id="btn-add">+ New lead</button>
+  <button class="btn" id="btn-map">🗺 Find on map</button>
+  <div class="filter-group" id="filter-niche">
+    <button class="chip active" data-filter="all">All</button>
+  </div>
+  <input type="text" class="search" id="search" placeholder="Search name, district...">
+  <button class="btn" id="btn-export">Export CSV</button>
+  <button class="btn-settings" id="btn-settings" title="Settings">⚙</button>
+</div>
+
+<div class="layout">
+  <aside class="lead-list" id="lead-list"></aside>
+  <section class="detail" id="detail">
+    <div class="detail-empty">
+      <div class="detail-empty-icon">←</div>
+      Select a lead from the list,<br>or add your first one.
+    </div>
+  </section>
+</div>
+
+<!-- Pitch overlay -->
+<div class="pitch-overlay" id="pitch-overlay">
+  <div class="pitch-container" id="pitch-container"></div>
+</div>
+
+<!-- Add/edit modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" id="modal-close">×</button>
+    <h2 class="modal-title" id="modal-title">New <em>lead</em></h2>
+    <div class="modal-sub" id="modal-sub">Add a prospect to your pipeline</div>
+
+    <form id="lead-form">
+      <div class="form-grid">
+        <div class="form-row full">
+          <label class="form-label">Business name <span class="required">*</span></label>
+          <input type="text" name="name" required placeholder="Autoservis Novák">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Niche <span class="required">*</span></label>
+          <input type="text" name="nicheLabel" required placeholder="Auto service" list="niche-suggestions">
+          <datalist id="niche-suggestions">
+            <option value="Restaurant">
+            <option value="Auto service">
+            <option value="Hair salon">
+            <option value="Beauty / cosmetics">
+            <option value="Plumber">
+            <option value="Electrician">
+            <option value="Construction">
+            <option value="Medical clinic">
+            <option value="Dental">
+            <option value="Penzion / hotel">
+            <option value="E-commerce">
+            <option value="Other">
+          </datalist>
+        </div>
+        <div class="form-row">
+          <label class="form-label">District / city</label>
+          <input type="text" name="district" placeholder="Brno-střed">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Current website URL</label>
+          <input type="url" name="url" placeholder="https://example.cz">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" placeholder="info@example.cz">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Phone</label>
+          <input type="tel" name="phone" placeholder="+420 ...">
+        </div>
+        <div class="form-row">
+          <label class="form-label">In business since</label>
+          <input type="text" name="since" placeholder="e.g. 1998">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Web score (1–10) <span class="required">*</span></label>
+          <input type="number" name="score" min="1" max="10" required placeholder="3">
+          <div class="form-helper">Only target sites scoring 5 or below.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Estimated quote</label>
+          <input type="text" name="estPrice" placeholder="28 000 Kč">
+        </div>
+        <div class="form-row full">
+          <label class="form-label">Pitch hook</label>
+          <textarea name="pitchHook" placeholder="The one sentence you'd open the email with. Make it sting a little."></textarea>
+          <div class="form-helper">The line you'd open the cold email with. Used in the pitch view.</div>
+        </div>
+        <div class="form-row full">
+          <label class="form-label">Design flaws</label>
+          <textarea name="flaws" placeholder="One per line:&#10;Not mobile responsive&#10;HTTP only&#10;No online booking"></textarea>
+          <div class="form-helper">One per line.</div>
+        </div>
+        <div class="form-row full">
+          <label class="form-label">New concept / direction</label>
+          <textarea name="concept" placeholder="Modern minimalist dark UI with sharp orange accent, online booking widget, etc."></textarea>
+        </div>
+        <div class="form-row full">
+          <label class="form-label">Components to build</label>
+          <textarea name="components" placeholder="One per line:&#10;Online booking widget&#10;Pricing matrix&#10;Review carousel"></textarea>
+          <div class="form-helper">One per line. Used to generate the Claude Code prompt.</div>
+        </div>
+        <div class="form-row full">
+          <label class="form-label">Competitive context</label>
+          <textarea name="competitor" placeholder="Who else is in this market, what they're doing better, what your prospect's edge could be."></textarea>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn" id="form-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="form-submit">Save lead</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Map search modal -->
+<div class="modal-overlay" id="map-overlay">
+  <div class="modal map-modal">
+    <button class="modal-close" id="map-close">×</button>
+    <h2 class="modal-title">Find on <em>map</em></h2>
+    <div class="modal-sub">Search Google Maps · click a result to preview · add as a lead</div>
+
+    <div class="map-niches">
+      <div class="map-niches-label">Quick pick · niche</div>
+      <div class="map-niches-row" id="map-niches-row"></div>
+      <div class="map-location-hint">Pick a niche, then type your city/district below (e.g. "Brno", "Praha 3", "Ostrava-Poruba").</div>
+    </div>
+
+    <div class="map-search-bar">
+      <input type="text" id="map-query" placeholder="e.g. kadeřnictví Brno, autoservis Ostrava, restaurace Praha 3">
+      <button class="btn btn-primary" id="map-search-btn">Search</button>
+    </div>
+    <div class="map-status" id="map-status"></div>
+
+    <div class="map-layout">
+      <div id="google-map" class="placeholder"></div>
+      <div class="map-results" id="map-results">
+        <div class="map-results-empty">Search above to find businesses.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Settings modal -->
+<div class="modal-overlay" id="settings-overlay">
+  <div class="modal settings-modal">
+    <button class="modal-close" id="settings-close">×</button>
+    <h2 class="modal-title">Settings <span class="api-key-status" id="api-key-status">Missing</span></h2>
+    <div class="modal-sub">Configure your Google Maps API key</div>
+
+    <div class="form-row">
+      <label class="form-label">Google Maps API key</label>
+      <input type="text" id="api-key-input" placeholder="AIzaSy..." autocomplete="off">
+      <div class="form-helper">Stored locally in your browser only. Never leaves this device.</div>
+    </div>
+
+    <div class="api-help">
+      <strong>How to get a key (5 minutes):</strong>
+      <ol>
+        <li>Go to <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">console.cloud.google.com</a> and sign in.</li>
+        <li>Create a new project (or pick an existing one).</li>
+        <li>In the API Library, enable both: <strong>Maps JavaScript API</strong> and <strong>Places API (New)</strong>.</li>
+        <li>Go to Credentials → Create credentials → API key. Copy the key.</li>
+        <li><strong>Recommended:</strong> Click "Restrict key" → restrict to your domain or to these two APIs only, so it can't be abused.</li>
+        <li>Paste it above and hit Save.</li>
+      </ol>
+      <br>
+      Google gives you <strong>$200 free credit per month</strong>, which is roughly thousands of map loads and hundreds of searches — far more than typical lead-gen use.
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn" id="settings-clear">Clear key</button>
+      <button type="button" class="btn btn-primary" id="settings-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ STORAGE ============
+const STORAGE_KEY = 'lead_dossier_v1';
+
+function loadLeads() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch { return []; }
+}
+function saveLeads() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(LEADS));
+}
+
+let LEADS = loadLeads();
+
+// ============ STATE ============
+let activeFilter = 'all';
+let activeSearch = '';
+let activeLead = null;
+let editingId = null;
+
+// ============ UTILS ============
+function uid() { return 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function statusLabel(s) {
+  return ({
+    'cold': 'Not contacted',
+    'contacted': 'Contacted',
+    'reply': 'In reply',
+    'closed-won': 'Closed · won',
+    'closed-lost': 'Closed · lost'
+  })[s] || 'Not contacted';
+}
+
+function scoreClass(n) {
+  if (n <= 3) return 'bad';
+  if (n <= 6) return 'mid';
+  return 'good';
+}
+
+function getUniqueNiches() {
+  const set = new Set();
+  LEADS.forEach(l => { if (l.nicheLabel) set.add(l.nicheLabel); });
+  return [...set].sort();
+}
+
+// ============ STATS ============
+function renderStats() {
+  const total = LEADS.length;
+  const contacted = LEADS.filter(l => l.status === 'contacted' || l.status === 'reply').length;
+  const won = LEADS.filter(l => l.status === 'closed-won' || l.status === 'closed-lost').length;
+  document.getElementById('stat-total').textContent = String(total).padStart(2, '0');
+  document.getElementById('stat-contacted').textContent = String(contacted).padStart(2, '0');
+  document.getElementById('stat-won').textContent = String(won).padStart(2, '0');
+}
+
+// ============ FILTER CHIPS ============
+function renderFilters() {
+  const niches = getUniqueNiches();
+  const group = document.getElementById('filter-niche');
+  // keep "All" first, rebuild rest
+  group.innerHTML = `<button class="chip ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">All</button>` +
+    niches.map(n => `<button class="chip ${activeFilter === n ? 'active' : ''}" data-filter="${escapeAttr(n)}">${escapeHtml(n)}</button>`).join('');
+  group.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      activeFilter = c.dataset.filter;
+      renderFilters();
+      renderList();
+    });
+  });
+}
+
+// ============ LIST ============
+function renderList() {
+  const list = document.getElementById('lead-list');
+
+  if (!LEADS.length) {
+    list.innerHTML = `
+      <div class="lead-empty">
+        <div class="lead-empty-icon">∅</div>
+        <div class="lead-empty-title">No leads yet</div>
+        <div class="lead-empty-sub">Click <strong style="color:var(--accent)">+ New lead</strong> in the toolbar<br>to add your first prospect.</div>
+      </div>
+    `;
+    return;
+  }
+
+  const filtered = LEADS.filter(l => {
+    if (activeFilter !== 'all' && l.nicheLabel !== activeFilter) return false;
+    if (activeSearch) {
+      const q = activeSearch.toLowerCase();
+      return ((l.name || '') + ' ' + (l.district || '') + ' ' + (l.nicheLabel || '')).toLowerCase().includes(q);
+    }
+    return true;
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:40px;color:var(--ink-faint);font-style:italic;text-align:center;">No leads match this filter.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(l => `
+    <div class="lead-card ${activeLead === l.id ? 'active' : ''}" data-id="${l.id}">
+      <div class="lead-top">
+        <div class="lead-name">${escapeHtml(l.name)}</div>
+        <div class="score">
+          <span class="score-num ${scoreClass(l.score)}">${l.score}</span><span class="score-tot">/10</span>
+        </div>
+      </div>
+      <div class="lead-meta">
+        <span class="lead-niche">${escapeHtml(l.nicheLabel || 'Uncategorized')}</span>
+        ${l.district ? `<span>· ${escapeHtml(l.district)}</span>` : ''}
+      </div>
+      <span class="lead-status status-${l.status || 'cold'}">${statusLabel(l.status)}</span>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.lead-card').forEach(el => {
+    el.addEventListener('click', () => {
+      activeLead = el.dataset.id;
+      renderList();
+      renderDetail();
+    });
+  });
+}
+
+// ============ DETAIL ============
+function genClaudeCodePrompt(l) {
+  const flaws = (l.flaws || '').trim();
+  const components = (l.components || '').trim();
+  const flawLines = flaws ? flaws.split('\n').map(f => '- ' + f.trim()).join('\n') : '(none specified)';
+  const componentLines = components ? components.split('\n').map(c => '- ' + c.trim()).join('\n') : '(none specified)';
+
+  return `Build a modern, fully responsive single-page website to replace ${l.url || '[current URL]'} for ${l.name} (${l.nicheLabel || 'business'}${l.district ? ' in ' + l.district : ''}).
+
+Stack: Vite + React + Tailwind CSS. Single page, deployed to Vercel.
+
+Design direction:
+${l.concept || '(not specified)'}
+
+Required components:
+${componentLines}
+
+Critical fixes vs. current site:
+${flawLines}
+
+Constraints:
+- Mobile-first; must be usable on a phone with one hand
+- HTTPS only
+- Page load under 2s on 4G
+- No cookie-banner walls on first paint
+- Czech language primary, with simple language switcher if relevant
+
+Tone: ${(l.pitchHook || '').split('.')[0] || 'modern, trust-building, conversion-focused'}.`;
+}
+
+function renderDetail() {
+  const detail = document.getElementById('detail');
+  const l = LEADS.find(x => x.id === activeLead);
+  if (!l) {
+    detail.innerHTML = `
+      <div class="detail-empty">
+        <div class="detail-empty-icon">←</div>
+        Select a lead from the list,<br>or add your first one.
+      </div>`;
+    return;
+  }
+  const prompt = genClaudeCodePrompt(l);
+  const flawsArr = (l.flaws || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const componentsArr = (l.components || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+  detail.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-actions">
+        <button class="btn-icon" id="btn-edit" title="Edit">✎</button>
+        <button class="btn-icon danger" id="btn-delete" title="Delete">×</button>
+      </div>
+      <h2 class="detail-name">${escapeHtml(l.name)}</h2>
+      <div class="detail-meta">
+        <span>${escapeHtml(l.nicheLabel || 'Uncategorized')}</span>
+        ${l.district ? `<span>· ${escapeHtml(l.district)}</span>` : ''}
+        ${l.since ? `<span>· est. ${escapeHtml(l.since)}</span>` : ''}
+        ${l.url ? `<span>· <a href="${escapeAttr(l.url)}" target="_blank" rel="noopener">visit site →</a></span>` : ''}
+        ${l.email ? `<span>· <a href="mailto:${escapeAttr(l.email)}">${escapeHtml(l.email)}</a></span>` : ''}
+        ${l.phone ? `<span>· ${escapeHtml(l.phone)}</span>` : ''}
+      </div>
+      <div class="gauge-row">
+        <span class="gauge-label">Web score</span>
+        <div class="gauge">
+          <div class="gauge-fill"></div>
+          <div class="gauge-marker" style="left: ${(l.score / 10) * 100}%"></div>
+        </div>
+        <span class="gauge-label">${l.score}/10</span>
+      </div>
+    </div>
+
+    ${l.pitchHook ? `
+    <div class="section">
+      <h3 class="section-title">The pitch hook</h3>
+      <div class="section-body" style="font-family:'Fraunces',serif;font-size:18px;font-style:italic;line-height:1.5;color:var(--ink);">
+        "${escapeHtml(l.pitchHook)}"
+      </div>
+    </div>` : ''}
+
+    ${flawsArr.length ? `
+    <div class="section">
+      <h3 class="section-title">Design flaws</h3>
+      <ul class="flaw-list">
+        ${flawsArr.map(f => `<li>${escapeHtml(f)}</li>`).join('')}
+      </ul>
+    </div>` : ''}
+
+    ${l.concept ? `
+    <div class="section">
+      <h3 class="section-title">New concept</h3>
+      <div class="section-body">${escapeHtml(l.concept)}</div>
+    </div>` : ''}
+
+    ${l.competitor ? `
+    <div class="section">
+      <h3 class="section-title">Competitive context</h3>
+      <div class="section-body" style="color:var(--ink-dim);font-style:italic;">${escapeHtml(l.competitor)}</div>
+    </div>` : ''}
+
+    <div class="section">
+      <h3 class="section-title">Claude Code prompt</h3>
+      <div class="prompt-box">
+        <button class="btn-copy">Copy</button>
+        <div class="prompt-box-inner">${escapeHtml(prompt)}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Status</h3>
+      <div class="status-row">
+        ${['cold','contacted','reply','closed-won','closed-lost'].map(s => `
+          <button class="status-btn ${(l.status || 'cold') === s ? 'active ' + s : ''}" data-status="${s}">${statusLabel(s)}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Outreach notes</h3>
+      <textarea id="notes" placeholder="Date, channel, what you said, what they replied...">${escapeHtml(l.notes || '')}</textarea>
+      <div class="save-hint">Notes auto-save to your browser. ${l.estPrice ? 'Estimated quote: ' + escapeHtml(l.estPrice) + '.' : ''}</div>
+    </div>
+
+    ${(l.pitchHook || flawsArr.length || componentsArr.length) ? `
+      <button class="btn-pitch" id="open-pitch">Open client pitch view →</button>
+    ` : ''}
+  `;
+
+  // wire up
+  detail.querySelector('.btn-copy').addEventListener('click', e => {
+    navigator.clipboard.writeText(prompt).then(() => {
+      e.target.textContent = 'Copied';
+      e.target.classList.add('copied');
+      setTimeout(() => { e.target.textContent = 'Copy'; e.target.classList.remove('copied'); }, 1500);
+    });
+  });
+  detail.querySelectorAll('.status-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      l.status = btn.dataset.status;
+      saveLeads();
+      renderStats();
+      renderList();
+      renderDetail();
+    });
+  });
+  let notesTimer;
+  detail.querySelector('#notes').addEventListener('input', e => {
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(() => {
+      l.notes = e.target.value;
+      saveLeads();
+    }, 400);
+  });
+  detail.querySelector('#btn-edit').addEventListener('click', () => openModal(l.id));
+  detail.querySelector('#btn-delete').addEventListener('click', () => {
+    if (confirm(`Delete "${l.name}"? This cannot be undone.`)) {
+      LEADS = LEADS.filter(x => x.id !== l.id);
+      saveLeads();
+      activeLead = null;
+      renderStats();
+      renderFilters();
+      renderList();
+      renderDetail();
+      toast('Lead deleted.');
+    }
+  });
+  const pitchBtn = detail.querySelector('#open-pitch');
+  if (pitchBtn) pitchBtn.addEventListener('click', () => openPitch(l));
+}
+
+// ============ PITCH OVERLAY ============
+function openPitch(l) {
+  const ov = document.getElementById('pitch-overlay');
+  const flawsArr = (l.flaws || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const componentsArr = (l.components || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+  document.getElementById('pitch-container').innerHTML = `
+    <button class="pitch-close" id="pitch-close">×</button>
+    <div class="pitch-eyebrow">A proposal for ${escapeHtml(l.name)}</div>
+    <h1 class="pitch-title">Your site is <em>quietly losing</em> you customers.</h1>
+    ${l.pitchHook ? `<div class="pitch-lede">${escapeHtml(l.pitchHook)}</div>` : ''}
+
+    <div class="pitch-grid">
+      <div class="pitch-col bad">
+        <h3>Today</h3>
+        <ul>${flawsArr.length ? flawsArr.map(f => `<li>${escapeHtml(f)}</li>`).join('') : '<li style="color:var(--ink-faint);font-style:italic;">No flaws documented yet.</li>'}</ul>
+      </div>
+      <div class="pitch-col good">
+        <h3>What I'd build</h3>
+        <ul>${componentsArr.length ? componentsArr.map(c => `<li>${escapeHtml(c)}</li>`).join('') : '<li style="color:var(--ink-faint);font-style:italic;">No components documented yet.</li>'}</ul>
+      </div>
+    </div>
+
+    ${l.estPrice ? `
+    <div class="pitch-cta">
+      <div class="pitch-cta-title">Live demo in 48 hours</div>
+      <div class="pitch-cta-sub">I'll build a working prototype before you pay anything. You see it. You decide.</div>
+      <div class="pitch-cta-price">${escapeHtml(l.estPrice)} <small>· fixed price · all-in</small></div>
+    </div>` : ''}
+  `;
+  ov.classList.add('open');
+  document.getElementById('pitch-close').addEventListener('click', () => ov.classList.remove('open'));
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+}
+
+// ============ MODAL (add/edit) ============
+function openModal(id) {
+  editingId = id || null;
+  const modal = document.getElementById('modal-overlay');
+  const form = document.getElementById('lead-form');
+  form.reset();
+
+  if (id) {
+    const l = LEADS.find(x => x.id === id);
+    if (l) {
+      ['name','nicheLabel','district','url','email','phone','since','score','estPrice','pitchHook','flaws','concept','components','competitor'].forEach(k => {
+        if (form.elements[k]) form.elements[k].value = l[k] || '';
+      });
+      document.getElementById('modal-title').innerHTML = 'Edit <em>lead</em>';
+      document.getElementById('modal-sub').textContent = 'Update prospect details';
+    }
+  } else {
+    document.getElementById('modal-title').innerHTML = 'New <em>lead</em>';
+    document.getElementById('modal-sub').textContent = 'Add a prospect to your pipeline';
+  }
+  modal.classList.add('open');
+  setTimeout(() => form.elements['name'].focus(), 50);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+document.getElementById('btn-add').addEventListener('click', () => openModal(null));
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('form-cancel').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target.id === 'modal-overlay') closeModal();
+});
+
+document.getElementById('lead-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const data = {};
+  fd.forEach((v, k) => { data[k] = (v || '').toString().trim(); });
+  data.score = parseInt(data.score, 10) || 5;
+
+  if (editingId) {
+    const idx = LEADS.findIndex(x => x.id === editingId);
+    if (idx >= 0) {
+      LEADS[idx] = { ...LEADS[idx], ...data };
+      activeLead = editingId;
+      toast('Lead updated.');
+    }
+  } else {
+    const newLead = {
+      id: uid(),
+      status: 'cold',
+      notes: '',
+      ...data
+    };
+    LEADS.unshift(newLead);
+    activeLead = newLead.id;
+    toast('Lead added.');
+  }
+  saveLeads();
+  closeModal();
+  renderStats();
+  renderFilters();
+  renderList();
+  renderDetail();
+});
+
+// ============ EXPORT ============
+function exportCsv() {
+  if (!LEADS.length) { toast('Nothing to export yet.'); return; }
+  const cols = ['name','nicheLabel','district','url','email','phone','since','score','status','estPrice','pitchHook','flaws','concept','components','competitor','notes'];
+  const header = cols.join(',');
+  const rows = LEADS.map(l => {
+    return cols.map(col => {
+      let v = col === 'status' ? statusLabel(l.status) : (l[col] || '');
+      v = String(v).replace(/"/g, '""');
+      return '"' + v + '"';
+    }).join(',');
+  });
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'leads-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  toast('CSV exported.');
+}
+document.getElementById('btn-export').addEventListener('click', exportCsv);
+
+// ============ SEARCH ============
+document.getElementById('search').addEventListener('input', e => {
+  activeSearch = e.target.value;
+  renderList();
+});
+
+// ============ ESCAPE HELPERS ============
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+// ============ KEYBOARD ============
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('modal-overlay').classList.contains('open')) closeModal();
+    if (document.getElementById('pitch-overlay').classList.contains('open')) {
+      document.getElementById('pitch-overlay').classList.remove('open');
+    }
+    if (document.getElementById('map-overlay').classList.contains('open')) closeMap();
+    if (document.getElementById('settings-overlay').classList.contains('open')) closeSettings();
+  }
+  // Cmd/Ctrl + N for new lead
+  if ((e.metaKey || e.ctrlKey) && e.key === 'n') {
+    e.preventDefault();
+    openModal(null);
+  }
+});
+
+// ============ SETTINGS / API KEY ============
+const API_KEY_STORAGE = 'lead_dossier_gmaps_key';
+function getApiKey() { return localStorage.getItem(API_KEY_STORAGE) || ''; }
+function setApiKey(k) {
+  if (k) localStorage.setItem(API_KEY_STORAGE, k);
+  else localStorage.removeItem(API_KEY_STORAGE);
+  refreshApiKeyStatus();
+}
+function refreshApiKeyStatus() {
+  const el = document.getElementById('api-key-status');
+  if (getApiKey()) {
+    el.textContent = 'Set';
+    el.className = 'api-key-status set';
+  } else {
+    el.textContent = 'Missing';
+    el.className = 'api-key-status missing';
+  }
+}
+
+function openSettings() {
+  document.getElementById('api-key-input').value = getApiKey();
+  refreshApiKeyStatus();
+  document.getElementById('settings-overlay').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+}
+document.getElementById('btn-settings').addEventListener('click', openSettings);
+document.getElementById('settings-close').addEventListener('click', closeSettings);
+document.getElementById('settings-overlay').addEventListener('click', e => {
+  if (e.target.id === 'settings-overlay') closeSettings();
+});
+document.getElementById('settings-save').addEventListener('click', () => {
+  const v = document.getElementById('api-key-input').value.trim();
+  setApiKey(v);
+  toast(v ? 'API key saved.' : 'API key cleared.');
+  closeSettings();
+  // reset google loader so next map open uses new key
+  googleMapsLoaded = false;
+  googleMapsLoading = null;
+});
+document.getElementById('settings-clear').addEventListener('click', () => {
+  setApiKey('');
+  document.getElementById('api-key-input').value = '';
+  toast('API key cleared.');
+});
+
+// ============ GOOGLE MAPS LOADER ============
+let googleMapsLoaded = false;
+let googleMapsLoading = null;
+let mapInstance = null;
+let mapMarkers = [];
+let mapInfoWindow = null;
+let lastSearchResults = [];
+
+function loadGoogleMaps() {
+  const key = getApiKey();
+  if (!key) return Promise.reject(new Error('NO_KEY'));
+  if (googleMapsLoaded) return Promise.resolve(window.google);
+  if (googleMapsLoading) return googleMapsLoading;
+
+  googleMapsLoading = new Promise((resolve, reject) => {
+    const callbackName = '__gmaps_init_' + Date.now();
+    window[callbackName] = () => {
+      googleMapsLoaded = true;
+      delete window[callbackName];
+      resolve(window.google);
+    };
+    const script = document.createElement('script');
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=places&callback=${callbackName}&loading=async`;
+    script.async = true;
+    script.defer = true;
+    script.onerror = () => {
+      delete window[callbackName];
+      googleMapsLoading = null;
+      reject(new Error('LOAD_FAILED'));
+    };
+    document.head.appendChild(script);
+  });
+  return googleMapsLoading;
+}
+
+// ============ MAP MODAL ============
+function setMapStatus(msg, isError) {
+  const el = document.getElementById('map-status');
+  el.textContent = msg || '';
+  el.className = 'map-status' + (isError ? ' error' : '');
+}
+
+function openMap() {
+  const key = getApiKey();
+  if (!key) {
+    toast('Add your Google Maps API key in settings first.');
+    openSettings();
+    return;
+  }
+  document.getElementById('map-overlay').classList.add('open');
+  setMapStatus('Loading map...', false);
+
+  loadGoogleMaps().then(() => {
+    const mapEl = document.getElementById('google-map');
+    mapEl.classList.remove('placeholder');
+    if (!mapInstance) {
+      // Default to Czech Republic centroid; will recenter on first search.
+      mapInstance = new google.maps.Map(mapEl, {
+        center: { lat: 49.8175, lng: 15.4730 },
+        zoom: 7,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+        styles: darkMapStyle()
+      });
+      mapInfoWindow = new google.maps.InfoWindow();
+    } else {
+      // Trigger resize since modal was hidden
+      google.maps.event.trigger(mapInstance, 'resize');
+    }
+    setMapStatus('Type a search above to find businesses.', false);
+    document.getElementById('map-query').focus();
+  }).catch(err => {
+    if (err.message === 'NO_KEY') {
+      setMapStatus('No API key set. Open settings to add one.', true);
+    } else {
+      const mapEl = document.getElementById('google-map');
+      mapEl.classList.add('placeholder');
+      setMapStatus('Could not load Google Maps. See the right panel for what to check.', true);
+      document.getElementById('map-results').innerHTML = `
+        <div class="map-results-empty" style="text-align:left;padding:20px;line-height:1.7;">
+          <strong style="color:var(--bad);">Google Maps SDK failed to load.</strong>
+          <br><br>
+          <strong style="color:var(--ink);">Things to check:</strong>
+          <ol style="padding-left:20px;margin-top:6px;line-height:1.7;">
+            <li>Is your API key correct? Re-check in <span style="color:var(--accent);cursor:pointer;text-decoration:underline;" onclick="closeMap();openSettings();">Settings ⚙</span>.</li>
+            <li>In <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener" style="color:var(--accent);">Cloud Console → API Library</a>, enable <strong>"Maps JavaScript API"</strong>.</li>
+            <li>In <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener" style="color:var(--accent);">Billing</a>, link a payment method (won't be charged within free tier).</li>
+            <li>If you set an HTTP referrer restriction on the key, make sure it allows where you're opening this file from (<code style="background:var(--bg-3);padding:1px 4px;">file:///*</code> for local, or your domain).</li>
+            <li>Open browser DevTools (F12) → Console tab — Google logs the exact error there.</li>
+          </ol>
+        </div>
+      `;
+    }
+  });
+}
+
+function closeMap() {
+  document.getElementById('map-overlay').classList.remove('open');
+}
+document.getElementById('btn-map').addEventListener('click', openMap);
+document.getElementById('map-close').addEventListener('click', closeMap);
+document.getElementById('map-overlay').addEventListener('click', e => {
+  if (e.target.id === 'map-overlay') closeMap();
+});
+
+// ============ NICHE QUICK-PICK ============
+// Czech-language keywords work best on Google Places for CZ businesses.
+// Each niche: label, icon, and the search term Google understands.
+const NICHES = [
+  { id: 'restaurant',   label: 'Restaurants',  icon: '🍽',   query: 'restaurace' },
+  { id: 'cafe',         label: 'Cafés',         icon: '☕',  query: 'kavárna' },
+  { id: 'bar',          label: 'Bars / pubs',   icon: '🍺',  query: 'hospoda bar' },
+  { id: 'bakery',       label: 'Bakeries',      icon: '🥐',  query: 'pekárna' },
+  { id: 'hairdresser',  label: 'Hair salons',   icon: '💇',  query: 'kadeřnictví' },
+  { id: 'barber',       label: 'Barbers',       icon: '💈',  query: 'barber shop' },
+  { id: 'beauty',       label: 'Beauty / cosmetics', icon: '💅', query: 'kosmetika' },
+  { id: 'nails',        label: 'Nail salons',   icon: '💅',  query: 'nehtové studio' },
+  { id: 'massage',      label: 'Massage / spa', icon: '💆',  query: 'masáže' },
+  { id: 'fitness',      label: 'Gyms / fitness',icon: '🏋',  query: 'fitness posilovna' },
+  { id: 'yoga',         label: 'Yoga studios',  icon: '🧘',  query: 'jóga studio' },
+  { id: 'autoservis',   label: 'Auto service',  icon: '🔧',  query: 'autoservis' },
+  { id: 'pneuservis',   label: 'Tire service',  icon: '🛞',  query: 'pneuservis' },
+  { id: 'autoskola',    label: 'Driving schools', icon: '🚗', query: 'autoškola' },
+  { id: 'autobazar',    label: 'Car dealers',   icon: '🚙',  query: 'autobazar' },
+  { id: 'instalater',   label: 'Plumbers',      icon: '🔩',  query: 'instalatér' },
+  { id: 'elektrikar',   label: 'Electricians',  icon: '⚡',  query: 'elektrikář' },
+  { id: 'stavebni',     label: 'Construction',  icon: '🧱',  query: 'stavební firma' },
+  { id: 'truhlar',      label: 'Carpenters',    icon: '🪚',  query: 'truhlář' },
+  { id: 'malir',        label: 'Painters',      icon: '🎨',  query: 'malíř pokojů' },
+  { id: 'zahradnik',    label: 'Gardeners',     icon: '🌿',  query: 'zahradnické služby' },
+  { id: 'uklid',        label: 'Cleaning',      icon: '🧽',  query: 'úklidové služby' },
+  { id: 'dental',       label: 'Dental',        icon: '🦷',  query: 'zubař' },
+  { id: 'doctor',       label: 'Medical clinic',icon: '⚕',  query: 'lékař ordinace' },
+  { id: 'physio',       label: 'Physio',        icon: '🩺',  query: 'fyzioterapie' },
+  { id: 'vet',          label: 'Veterinary',    icon: '🐕',  query: 'veterina' },
+  { id: 'pharmacy',     label: 'Pharmacies',    icon: '💊',  query: 'lékárna' },
+  { id: 'optika',       label: 'Opticians',     icon: '👓',  query: 'optika' },
+  { id: 'penzion',      label: 'Penzion / B&B', icon: '🏡',  query: 'penzion' },
+  { id: 'hotel',        label: 'Hotels',        icon: '🏨',  query: 'hotel' },
+  { id: 'photographer', label: 'Photographers', icon: '📷',  query: 'fotograf' },
+  { id: 'florist',      label: 'Florists',      icon: '💐',  query: 'květinářství' },
+  { id: 'lawyer',       label: 'Lawyers',       icon: '⚖',  query: 'advokát' },
+  { id: 'accountant',   label: 'Accountants',   icon: '🧮',  query: 'účetní firma' },
+  { id: 'realestate',   label: 'Real estate',   icon: '🏘',  query: 'realitní kancelář' },
+  { id: 'travel',       label: 'Travel agency', icon: '✈',  query: 'cestovní kancelář' },
+  { id: 'jewelry',      label: 'Jewelry',       icon: '💍',  query: 'klenoty zlatnictví' },
+  { id: 'shoes',        label: 'Shoe repair',   icon: '👞',  query: 'opravna obuvi' },
+  { id: 'tailor',       label: 'Tailor',        icon: '🧵',  query: 'krejčovství' },
+  { id: 'school',       label: 'Language school', icon: '🎓', query: 'jazyková škola' },
+  { id: 'tutor',        label: 'Tutoring',      icon: '📚',  query: 'doučování' },
+  { id: 'tattoo',       label: 'Tattoo studios',icon: '🎭',  query: 'tattoo studio' }
+];
+
+let activeNicheId = null;
+
+function renderNicheChips() {
+  const row = document.getElementById('map-niches-row');
+  row.innerHTML = NICHES.map(n => `
+    <button class="niche-chip ${activeNicheId === n.id ? 'active' : ''}" data-niche="${n.id}">
+      <span class="icon">${n.icon}</span>
+      <span>${n.label}</span>
+    </button>
+  `).join('');
+  row.querySelectorAll('.niche-chip').forEach(btn => {
+    btn.addEventListener('click', () => selectNiche(btn.dataset.niche));
+  });
+}
+
+function selectNiche(id) {
+  const niche = NICHES.find(n => n.id === id);
+  if (!niche) return;
+  const wasActive = activeNicheId === id;
+  activeNicheId = wasActive ? null : id;
+  renderNicheChips();
+
+  const queryInput = document.getElementById('map-query');
+  if (activeNicheId) {
+    // Try to preserve any location the user already typed.
+    // Detect: strip any previously-selected niche query from the input first.
+    let existingLocation = queryInput.value.trim();
+    NICHES.forEach(n => {
+      const re = new RegExp('^\\s*' + escapeRegex(n.query) + '\\s+', 'i');
+      existingLocation = existingLocation.replace(re, '').trim();
+    });
+    queryInput.value = niche.query + (existingLocation ? ' ' + existingLocation : ' ');
+    // Focus at end so user can type location
+    queryInput.focus();
+    queryInput.setSelectionRange(queryInput.value.length, queryInput.value.length);
+
+    // If a location is already there, auto-search
+    if (existingLocation) runMapSearch();
+  } else {
+    // Deselected — just clear the niche prefix
+    let val = queryInput.value;
+    NICHES.forEach(n => {
+      const re = new RegExp('^\\s*' + escapeRegex(n.query) + '\\s*', 'i');
+      val = val.replace(re, '');
+    });
+    queryInput.value = val.trim();
+    queryInput.focus();
+  }
+}
+
+function escapeRegex(s) {
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function clearMapMarkers() {
+  mapMarkers.forEach(m => m.setMap(null));
+  mapMarkers = [];
+  if (mapInfoWindow) mapInfoWindow.close();
+}
+
+function urlAlreadyAdded(url) {
+  if (!url) return false;
+  const norm = u => (u || '').replace(/^https?:\/\//, '').replace(/\/$/, '').toLowerCase();
+  const target = norm(url);
+  return LEADS.some(l => norm(l.url) === target);
+}
+
+function runMapSearch() {
+  const query = document.getElementById('map-query').value.trim();
+  if (!query) { setMapStatus('Enter a search query.', true); return; }
+  if (!mapInstance) { setMapStatus('Map not ready.', true); return; }
+
+  setMapStatus('Searching Google Places...', false);
+  clearMapMarkers();
+  document.getElementById('map-results').innerHTML = '<div class="map-results-empty">Searching...</div>';
+
+  const service = new google.maps.places.PlacesService(mapInstance);
+  service.textSearch({ query }, (results, status) => {
+    if (status !== google.maps.places.PlacesServiceStatus.OK || !results || !results.length) {
+      const explanation = explainPlacesStatus(status);
+      setMapStatus(explanation, true);
+      document.getElementById('map-results').innerHTML = `<div class="map-results-empty" style="text-align:left;padding:20px;line-height:1.7;">${explanation}</div>`;
+      return;
+    }
+    lastSearchResults = results;
+    setMapStatus(`${results.length} result${results.length === 1 ? '' : 's'} — click a card to see details, or "Add" to create a lead.`, false);
+
+    // Fit map to results
+    const bounds = new google.maps.LatLngBounds();
+    results.forEach((r, idx) => {
+      if (!r.geometry || !r.geometry.location) return;
+      bounds.extend(r.geometry.location);
+      const marker = new google.maps.Marker({
+        map: mapInstance,
+        position: r.geometry.location,
+        title: r.name,
+        label: { text: String(idx + 1), color: '#0f0e0c', fontWeight: '700', fontFamily: 'JetBrains Mono' }
+      });
+      marker.addListener('click', () => focusResult(idx));
+      mapMarkers.push(marker);
+    });
+    mapInstance.fitBounds(bounds);
+    renderMapResults(results);
+  });
+}
+
+function explainPlacesStatus(status) {
+  // Returns a multi-line, actionable explanation with code so the user can self-diagnose.
+  const code = `<strong style="color:var(--bad);">Status: ${status}</strong>`;
+  const fixesIntro = `<br><br><strong style="color:var(--ink);">Likely fix:</strong>`;
+  const checklist = `
+    <br><br><strong style="color:var(--ink);">Quick checklist:</strong>
+    <ol style="padding-left:20px;margin-top:6px;line-height:1.7;">
+      <li>In <a href="https://console.cloud.google.com/apis/library" target="_blank" rel="noopener" style="color:var(--accent);">Cloud Console → API Library</a>, enable <strong>"Places API"</strong> (the original — not "Places API (New)").</li>
+      <li>Also enable <strong>"Maps JavaScript API"</strong>.</li>
+      <li>In <a href="https://console.cloud.google.com/billing" target="_blank" rel="noopener" style="color:var(--accent);">Billing</a>, link a payment method to your project (won't be charged within the $200/month free tier).</li>
+      <li>In <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener" style="color:var(--accent);">Credentials</a>, click your API key. If "Application restrictions" is set to "HTTP referrers", either remove restrictions for testing, or add <code style="background:var(--bg-3);padding:1px 4px;">file:///*</code> and your domain.</li>
+      <li>Wait 2–5 minutes after enabling — APIs take time to activate.</li>
+    </ol>
+  `;
+
+  switch (status) {
+    case 'REQUEST_DENIED':
+      return code + fixesIntro + ` This almost always means <strong>the Places API is not enabled</strong> on your project, OR your API key has restrictions blocking this domain.` + checklist;
+    case 'OVER_QUERY_LIMIT':
+      return code + fixesIntro + ` You've hit Google's rate limit, OR <strong>billing is not enabled</strong> on your project. Even though there's a $200/month free credit, Google requires a billing account to be linked.` + checklist;
+    case 'INVALID_REQUEST':
+      return code + fixesIntro + ` The search query was malformed. Try something simpler like <code style="background:var(--bg-3);padding:1px 4px;">restaurace Brno</code>.`;
+    case 'ZERO_RESULTS':
+      return code + fixesIntro + ` Google found no businesses matching this query. Try a broader area or a more common term — e.g. just "Brno" added to the niche.`;
+    case 'NOT_FOUND':
+      return code + fixesIntro + ` The location couldn't be found.`;
+    case 'UNKNOWN_ERROR':
+      return code + fixesIntro + ` Google's server had a hiccup. Try again in a few seconds.` + checklist;
+    default:
+      return code + fixesIntro + ` Unexpected status. This is rare — check the browser console (F12) for more detail.` + checklist;
+  }
+}
+
+function renderMapResults(results) {
+  const container = document.getElementById('map-results');
+  container.innerHTML = results.map((r, idx) => {
+    const rating = r.rating ? `★ ${r.rating} (${r.user_ratings_total || 0})` : 'No reviews';
+    return `
+      <div class="result-card" data-idx="${idx}">
+        <div class="result-name">${idx + 1}. ${escapeHtml(r.name || 'Unnamed')}</div>
+        <div class="result-meta">
+          <div>${escapeHtml(r.formatted_address || '')}</div>
+          <div class="result-meta-row">
+            <span class="result-rating">${rating}</span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button class="result-action primary" data-action="add" data-idx="${idx}">+ Add as lead</button>
+          <button class="result-action" data-action="details" data-idx="${idx}">View details</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.result-card').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target.tagName === 'BUTTON') return;
+      focusResult(parseInt(el.dataset.idx, 10));
+    });
+  });
+  container.querySelectorAll('.result-action').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const idx = parseInt(btn.dataset.idx, 10);
+      if (btn.dataset.action === 'add') addAsLead(idx);
+      else fetchAndShowDetails(idx);
+    });
+  });
+}
+
+function focusResult(idx) {
+  const r = lastSearchResults[idx];
+  if (!r || !r.geometry) return;
+  mapInstance.panTo(r.geometry.location);
+  mapInstance.setZoom(Math.max(mapInstance.getZoom(), 15));
+  document.querySelectorAll('.result-card').forEach(c => c.classList.remove('active'));
+  const card = document.querySelector(`.result-card[data-idx="${idx}"]`);
+  if (card) {
+    card.classList.add('active');
+    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  // Show a basic info window
+  if (mapInfoWindow && mapMarkers[idx]) {
+    mapInfoWindow.setContent(`
+      <div style="font-family: system-ui; color: #0f0e0c; font-size: 13px; padding: 4px 2px;">
+        <strong>${escapeHtml(r.name)}</strong><br>
+        <span style="color:#666">${escapeHtml(r.formatted_address || '')}</span>
+      </div>`);
+    mapInfoWindow.open(mapInstance, mapMarkers[idx]);
+  }
+}
+
+function fetchAndShowDetails(idx) {
+  const r = lastSearchResults[idx];
+  if (!r) return;
+  setMapStatus('Fetching details...', false);
+  const service = new google.maps.places.PlacesService(mapInstance);
+  service.getDetails({
+    placeId: r.place_id,
+    fields: ['name','formatted_address','formatted_phone_number','international_phone_number','website','rating','user_ratings_total','url']
+  }, (place, status) => {
+    if (status !== google.maps.places.PlacesServiceStatus.OK) {
+      setMapStatus(`Could not load details. ${explainPlacesStatus(status).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').slice(0, 200)}`, true);
+      return;
+    }
+    // Merge into our cached result
+    lastSearchResults[idx] = { ...r, ...place };
+    const card = document.querySelector(`.result-card[data-idx="${idx}"]`);
+    if (card) {
+      const websiteBadge = place.website
+        ? `<span class="result-website-yes">● Has website</span>`
+        : `<span class="result-website-no">● No website on Google</span>`;
+      const phone = place.formatted_phone_number ? `<div>📞 ${escapeHtml(place.formatted_phone_number)}</div>` : '';
+      const web = place.website ? `<div>🌐 <a href="${escapeAttr(place.website)}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">${escapeHtml(truncate(place.website, 40))}</a></div>` : '';
+      const metaDiv = card.querySelector('.result-meta');
+      metaDiv.innerHTML = `
+        <div>${escapeHtml(place.formatted_address || '')}</div>
+        <div class="result-meta-row">
+          <span class="result-rating">${place.rating ? '★ ' + place.rating + ' (' + (place.user_ratings_total || 0) + ')' : 'No reviews'}</span>
+          ${websiteBadge}
+        </div>
+        ${phone}
+        ${web}
+      `;
+    }
+    setMapStatus('Details loaded.', false);
+  });
+}
+
+function truncate(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+
+function addAsLead(idx) {
+  const r = lastSearchResults[idx];
+  if (!r) return;
+  // If we haven't fetched details yet, do that first so we get website + phone
+  if (!r.website && !r.formatted_phone_number && r.place_id) {
+    const service = new google.maps.places.PlacesService(mapInstance);
+    setMapStatus('Fetching business details before adding...', false);
+    service.getDetails({
+      placeId: r.place_id,
+      fields: ['name','formatted_address','formatted_phone_number','website','rating','user_ratings_total']
+    }, (place, status) => {
+      if (status === google.maps.places.PlacesServiceStatus.OK) {
+        lastSearchResults[idx] = { ...r, ...place };
+      }
+      prefillLeadFromPlace(lastSearchResults[idx]);
+    });
+  } else {
+    prefillLeadFromPlace(r);
+  }
+}
+
+function prefillLeadFromPlace(place) {
+  if (urlAlreadyAdded(place.website)) {
+    if (!confirm(`A lead with the website ${place.website} already exists. Add another?`)) return;
+  }
+  // Try to extract district from address — for CZ addresses, usually contains city + district hints
+  const district = extractDistrict(place.formatted_address || '');
+
+  closeMap();
+  openModal(null);
+
+  // Pre-fill the form fields
+  const form = document.getElementById('lead-form');
+  form.elements['name'].value = place.name || '';
+  form.elements['district'].value = district;
+  form.elements['url'].value = place.website || '';
+  form.elements['phone'].value = place.formatted_phone_number || '';
+
+  // If a niche chip was active during search, pre-fill the niche label too
+  if (activeNicheId) {
+    const niche = NICHES.find(n => n.id === activeNicheId);
+    if (niche) form.elements['nicheLabel'].value = niche.label;
+  }
+
+  // Focus score if niche pre-filled, otherwise niche
+  if (form.elements['nicheLabel'].value) {
+    form.elements['score'].focus();
+  } else {
+    form.elements['nicheLabel'].focus();
+  }
+
+  if (!place.website) {
+    // No website found — that's actually a strong lead signal
+    toast('No website on Google — strong lead signal. Score this as 1/10.');
+  } else {
+    toast(`Pre-filled from Google. Now: visit the site, score it, fill in flaws.`);
+  }
+}
+
+function extractDistrict(address) {
+  // CZ addresses come back like: "Karlova 27, 614 00 Brno-Maloměřice, Czechia"
+  // Try to grab the city + district piece between postcode and country
+  if (!address) return '';
+  const parts = address.split(',').map(s => s.trim());
+  // Look for the part that contains a CZ-style postcode (5 digits with space)
+  for (let i = 0; i < parts.length; i++) {
+    const m = parts[i].match(/\d{3}\s?\d{2}\s+(.+)/);
+    if (m) return m[1];
+  }
+  // Fallback: second-to-last comma part
+  return parts.length >= 2 ? parts[parts.length - 2] : '';
+}
+
+document.getElementById('map-search-btn').addEventListener('click', runMapSearch);
+document.getElementById('map-query').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); runMapSearch(); }
+});
+
+function darkMapStyle() {
+  // Subtle dark theme that matches the app
+  return [
+    { elementType: 'geometry', stylers: [{ color: '#1a1815' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#8a8275' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#0f0e0c' }] },
+    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#ede8df' }] },
+    { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#8a8275' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#25221d' }] },
+    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2d2924' }] },
+    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#8a8275' }] },
+    { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#4a463e' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0f0e0c' }] }
+  ];
+}
+
+// ============ INIT ============
+renderStats();
+renderFilters();
+renderList();
+renderDetail();
+refreshApiKeyStatus();
+renderNicheChips();
+</script>
+
+</body>
+</html>

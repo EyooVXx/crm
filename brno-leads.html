@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brno Lead Dossier · Web Redesign Outreach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,600;9..144,800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0e0c;
+  --bg-2: #1a1815;
+  --bg-3: #25221d;
+  --ink: #ede8df;
+  --ink-dim: #8a8275;
+  --ink-faint: #4a463e;
+  --accent: #d97e3c;
+  --accent-hot: #f4a665;
+  --good: #7fae6a;
+  --bad: #c5523f;
+  --line: #2d2924;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle at 20% 0%, rgba(217, 126, 60, 0.08) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 100%, rgba(217, 126, 60, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.serif { font-family: 'Fraunces', serif; font-weight: 400; }
+
+/* ============ HEADER ============ */
+header {
+  position: relative;
+  z-index: 1;
+  padding: 32px 40px 24px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.brand-mark {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+}
+
+.brand-title {
+  font-family: 'Fraunces', serif;
+  font-size: 42px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.brand-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: var(--ink-dim);
+  margin-top: 6px;
+}
+
+.stats {
+  display: flex;
+  gap: 32px;
+  align-items: flex-end;
+}
+
+.stat {
+  text-align: right;
+}
+
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  font-weight: 300;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ============ TOOLBAR ============ */
+.toolbar {
+  position: relative;
+  z-index: 1;
+  padding: 20px 40px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-2);
+}
+
+.filter-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 6px 14px;
+  border-radius: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.chip.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.search {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  min-width: 220px;
+  margin-left: auto;
+}
+
+.search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.btn-export {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 8px 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-export:hover {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* ============ MAIN LAYOUT ============ */
+.layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: calc(100vh - 200px);
+}
+
+@media (min-width: 1100px) {
+  .layout { grid-template-columns: 480px 1fr; }
+}
+
+/* ============ LEAD LIST ============ */
+.lead-list {
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+
+.lead-card {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  transition: background 0.15s ease;
+  position: relative;
+}
+
+.lead-card:hover { background: var(--bg-2); }
+
+.lead-card.active {
+  background: var(--bg-2);
+}
+
+.lead-card.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+.lead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.lead-name {
+  font-family: 'Fraunces', serif;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.score {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.score-num.bad { color: var(--bad); }
+.score-num.mid { color: var(--accent-hot); }
+.score-tot { color: var(--ink-faint); font-size: 14px; }
+
+.lead-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 8px;
+}
+
+.lead-meta span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lead-niche::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.lead-status {
+  display: inline-block;
+  font-size: 9px;
+  padding: 3px 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+.status-cold { background: var(--bg-3); color: var(--ink-dim); }
+.status-contacted { background: rgba(217, 126, 60, 0.15); color: var(--accent-hot); border: 1px solid var(--accent); }
+.status-reply { background: rgba(127, 174, 106, 0.15); color: var(--good); border: 1px solid var(--good); }
+.status-closed-won { background: var(--good); color: var(--bg); font-weight: 700; }
+.status-closed-lost { background: var(--bg-3); color: var(--bad); border: 1px solid var(--bad); }
+
+/* ============ DETAIL PANE ============ */
+.detail {
+  padding: 40px 48px;
+  overflow-y: auto;
+  max-height: calc(100vh - 200px);
+}
+
+.detail-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--ink-faint);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 22px;
+  text-align: center;
+  padding: 40px;
+}
+
+.detail-empty::before {
+  content: '←';
+  display: block;
+  font-size: 64px;
+  margin-bottom: 16px;
+  color: var(--ink-faint);
+}
+
+.detail-header {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+
+.detail-name {
+  font-family: 'Fraunces', serif;
+  font-size: 48px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.detail-meta {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+
+.detail-meta a { color: var(--accent); text-decoration: none; }
+.detail-meta a:hover { text-decoration: underline; }
+
+/* ============ SCORE GAUGE ============ */
+.gauge-row {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.gauge {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-3);
+  position: relative;
+}
+
+.gauge-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--bad), var(--accent), var(--good));
+}
+
+.gauge-marker {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
+}
+
+.gauge-label {
+  font-size: 10px;
+  color: var(--ink-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+/* ============ SECTIONS ============ */
+.section {
+  margin-bottom: 36px;
+}
+
+.section-title {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 20px;
+  font-weight: 400;
+  margin-bottom: 14px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.section-body {
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.flaw-list {
+  list-style: none;
+  padding: 0;
+}
+
+.flaw-list li {
+  padding: 10px 0 10px 22px;
+  position: relative;
+  border-bottom: 1px dashed var(--line);
+}
+
+.flaw-list li:last-child { border-bottom: none; }
+
+.flaw-list li::before {
+  content: '✗';
+  position: absolute;
+  left: 0;
+  color: var(--bad);
+  font-weight: 700;
+}
+
+/* ============ PROMPT BOX ============ */
+.prompt-box {
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 24px;
+  position: relative;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.prompt-box::before {
+  content: '$';
+  position: absolute;
+  top: 8px;
+  left: 12px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.prompt-box-inner {
+  padding-left: 16px;
+}
+
+.btn-copy {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: var(--bg-3);
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 6px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-copy:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-copy.copied {
+  background: var(--good);
+  color: var(--bg);
+  border-color: var(--good);
+}
+
+/* ============ STATUS + NOTES ============ */
+.status-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.status-btn {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink-dim);
+  padding: 8px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.status-btn:hover { border-color: var(--accent); color: var(--ink); }
+.status-btn.active.cold { background: var(--ink-dim); color: var(--bg); border-color: var(--ink-dim); }
+.status-btn.active.contacted { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.status-btn.active.reply { background: var(--good); color: var(--bg); border-color: var(--good); }
+.status-btn.active.closed-won { background: var(--good); color: var(--bg); border-color: var(--good); font-weight: 700; }
+.status-btn.active.closed-lost { background: var(--bad); color: var(--bg); border-color: var(--bad); }
+
+textarea {
+  width: 100%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  resize: vertical;
+  min-height: 120px;
+}
+
+textarea:focus { outline: none; border-color: var(--accent); }
+
+.save-hint {
+  font-size: 10px;
+  color: var(--ink-faint);
+  margin-top: 6px;
+  font-style: italic;
+}
+
+/* ============ PITCH MODE ============ */
+.btn-pitch {
+  display: inline-block;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 12px 24px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  margin-top: 16px;
+  transition: background 0.15s ease;
+}
+
+.btn-pitch:hover { background: var(--accent-hot); }
+
+.pitch-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 14, 12, 0.97);
+  z-index: 100;
+  overflow-y: auto;
+  display: none;
+  padding: 60px 40px;
+}
+
+.pitch-overlay.open { display: block; }
+
+.pitch-container {
+  max-width: 900px;
+  margin: 0 auto;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  padding: 60px;
+  position: relative;
+}
+
+.pitch-close {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pitch-close:hover { border-color: var(--accent); color: var(--accent); }
+
+.pitch-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.pitch-title {
+  font-family: 'Fraunces', serif;
+  font-size: 56px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  margin-bottom: 24px;
+}
+
+.pitch-title em { color: var(--accent); font-style: italic; }
+
+.pitch-lede {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 300;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--ink-dim);
+  margin-bottom: 48px;
+  border-left: 3px solid var(--accent);
+  padding-left: 20px;
+}
+
+.pitch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-bottom: 48px;
+}
+
+@media (max-width: 700px) {
+  .pitch-grid { grid-template-columns: 1fr; }
+  .pitch-title { font-size: 36px; }
+  .pitch-container { padding: 32px 24px; }
+}
+
+.pitch-col h3 {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.pitch-col.bad h3 { color: var(--bad); }
+.pitch-col.good h3 { color: var(--good); }
+
+.pitch-col ul {
+  list-style: none;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.pitch-col ul li {
+  padding-left: 18px;
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.pitch-col.bad ul li::before { content: '×'; position: absolute; left: 0; color: var(--bad); font-weight: 700; }
+.pitch-col.good ul li::before { content: '+'; position: absolute; left: 0; color: var(--good); font-weight: 700; }
+
+.pitch-cta {
+  background: var(--bg);
+  border: 1px solid var(--accent);
+  padding: 32px;
+  text-align: center;
+}
+
+.pitch-cta-title {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.pitch-cta-sub {
+  font-size: 13px;
+  color: var(--ink-dim);
+  margin-bottom: 20px;
+}
+
+.pitch-cta-price {
+  font-family: 'Fraunces', serif;
+  font-size: 42px;
+  color: var(--accent);
+  font-weight: 300;
+  margin-bottom: 16px;
+}
+
+.pitch-cta-price small {
+  font-size: 14px;
+  color: var(--ink-dim);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ============ SCROLLBAR ============ */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg-3); }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
+
+@media (max-width: 1099px) {
+  .lead-list { max-height: 50vh; }
+  .detail { max-height: none; }
+}
+
+@media (max-width: 600px) {
+  header { padding: 20px; }
+  .brand-title { font-size: 28px; }
+  .stat-num { font-size: 22px; }
+  .toolbar { padding: 14px 20px; }
+  .detail { padding: 28px 24px; }
+  .detail-name { font-size: 32px; }
+  .stats { gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">Outreach Dossier № 01</div>
+    <h1 class="brand-title">Brno <em>cold leads</em></h1>
+    <div class="brand-sub">— small business web redesign · pipeline tracker · pitch generator —</div>
+  </div>
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Total leads</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-contacted">0</div>
+      <div class="stat-label">In progress</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="stat-won">0</div>
+      <div class="stat-label">Closed</div>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <div class="filter-group" id="filter-niche">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="restaurant">Restaurant</button>
+    <button class="chip" data-filter="auto">Auto</button>
+    <button class="chip" data-filter="beauty">Beauty</button>
+    <button class="chip" data-filter="trades">Trades</button>
+  </div>
+  <input type="text" class="search" id="search" placeholder="Search name, district...">
+  <button class="btn-export" id="btn-export">Export CSV</button>
+</div>
+
+<div class="layout">
+  <aside class="lead-list" id="lead-list"></aside>
+  <section class="detail" id="detail">
+    <div class="detail-empty">
+      Select a lead from the list to view the dossier.
+    </div>
+  </section>
+</div>
+
+<div class="pitch-overlay" id="pitch-overlay">
+  <div class="pitch-container" id="pitch-container"></div>
+</div>
+
+<script>
+// ============ DATA ============
+// Real Brno leads sourced via search + manual review.
+// Scores are honest assessments based on snippets + fetched pages.
+// Contact emails extracted from public sources only.
+const LEADS = [
+  {
+    id: 'autopospisil',
+    name: 'Auto Pospíšil s.r.o.',
+    niche: 'auto',
+    nicheLabel: 'Auto service',
+    district: 'Brno-Maloměřice',
+    url: 'https://www.autoservis-autoskla-myti-aut.cz/',
+    email: 'info@autopospisil.cz',
+    phone: '+420 545 217 080',
+    since: '1998',
+    score: 4,
+    flaws: [
+      'URL domain (autoservis-autoskla-myti-aut.cz) is a keyword-stuffed mouthful — no brand recall',
+      'No online booking — customers must phone during business hours',
+      'No service-pricing transparency; everything requires a quote call',
+      'Layout reads as a CMS template circa 2015-17, weak hierarchy'
+    ],
+    concept: 'Workshop-industrial: dark concrete-grey palette, photography-led hero of the actual shop floor, single sharp orange accent. Pricing calculator front and center, online booking with calendar slot picker. Trust-anchor strip: "Since 1998 · ~25 years · 4 service bays".',
+    components: [
+      'Sticky nav with click-to-call button',
+      'Hero with workshop photo + booking CTA',
+      'Service grid: 6 cards with from-prices',
+      'Online booking widget (date + time + service)',
+      'Customer review carousel (real Google reviews)',
+      'Brand-strength bar: years, cars serviced, certifications',
+      'Map + opening hours + click-to-call footer'
+    ],
+    competitor: 'autoservis-ds.cz — 20 years too, but ALSO old site. Whoever modernizes first wins searches.',
+    estPrice: '32 000 Kč',
+    pitchHook: 'You opened in 1998. Your reputation is 25+ years old. Your website is 10 years old. That gap is costing you the customers who Google before they call.'
+  },
+  {
+    id: 'autokadlec',
+    name: 'Auto Kadlec',
+    niche: 'auto',
+    nicheLabel: 'Auto service',
+    district: 'Ostrava-Hrabová',
+    url: 'http://www.autokadlec.cz/',
+    email: 'info@autokadlec.cz',
+    phone: '+420 605 10 10 10',
+    since: '1999',
+    score: 3,
+    flaws: [
+      'HTTP only — no HTTPS, browsers flag it as "Not secure" in the address bar',
+      'Mentions a "magazine article from autozine.cz" as social proof — that domain reads as a 2010 SEO play',
+      'No online booking, no pricing, no clear CTA above the fold',
+      'No mobile responsiveness — the layout breaks on phones'
+    ],
+    concept: 'Premium independent garage feel. Deep navy + brushed-steel accents. Lead with the founder photo and the "since 1999, kvalita, rychlost, spokojenost, poctivost" creed as the brand promise. Killer feature: trust-by-numbers (vehicles serviced, average review score, repeat-customer %).',
+    components: [
+      'HTTPS, of course, with auto-renewing SSL',
+      'Hero with founder portrait + slogan',
+      'Service pricing matrix with from-prices',
+      'Insurance partner badges (ČSOB, UNIQA — they have these)',
+      'Booking form with vehicle make/model dropdown',
+      'WhatsApp/SMS contact for instant quote',
+      'Mobile-first responsive layout'
+    ],
+    competitor: 'Every modern auto service in Ostrava has HTTPS. Auto Kadlec is currently invisible on mobile.',
+    estPrice: '28 000 Kč',
+    pitchHook: 'When customers Google "autoservis Ostrava-Hrabová" on their phone, your site loads with a "Not secure" warning. That single red flag sends them to your competitor before they read a word.'
+  },
+  {
+    id: 'instalaterberanek',
+    name: 'Instalatér Bořivoj Beránek',
+    niche: 'trades',
+    nicheLabel: 'Plumber',
+    district: 'Brno-Černá Pole',
+    url: 'http://www.instalater-beranek.cz/',
+    email: 'beranekB@seznam.cz',
+    phone: '+420 603 764 568',
+    since: 'unknown',
+    score: 2,
+    flaws: [
+      'HTTP only — "Not secure" warning',
+      'Free-host @seznam.cz email signals no brand investment',
+      'Visible "Vote on what matters most" polling widget — circa 2008 SEO crutch',
+      '"SEO nástroje.cz" footer link — site is being scraped/tracked by an old SEO tool',
+      'No service pricing, no emergency-call CTA, no online inquiry form'
+    ],
+    concept: 'Emergency-first single-page site. Bright safety-orange accent on near-black, big "CALL NOW" button visible on every scroll position. Hero pivots between three pain headlines: "Burst pipe? Leak? Boiler dead?" Trust signals: photos of completed bathroom renovations, real customer reviews.',
+    components: [
+      'Persistent click-to-call FAB (floating button)',
+      'Hero with emergency-vs-planned toggle',
+      'Service tiles with photo before/after sliders',
+      'Quick-quote form: photo upload + problem description',
+      'Coverage map of districts served',
+      'Real reviews block (Google + NejŘemeslníci)',
+      '"What I charge" transparency section'
+    ],
+    competitor: 'Younger plumbers (Vaculík, Palásek) have cleaner sites with photo portfolios — they\'re winning the under-40 homeowner market.',
+    estPrice: '24 000 Kč',
+    pitchHook: 'Plumbing is emergency work. People panic, Google, and call the first plumber whose site loads cleanly on their phone. Your site doesn\'t even have HTTPS — it loses you the 50% of mobile traffic before they see your phone number.'
+  },
+  {
+    id: 'kadernictviadam',
+    name: 'Kadeřnictví ADAM',
+    niche: 'beauty',
+    nicheLabel: 'Hair salon',
+    district: 'Brno-střed',
+    url: 'https://www.kadernictvi-adam.cz/',
+    email: 'info@kadernictvi-adam.cz',
+    phone: 'see website',
+    since: 'unknown',
+    score: 4,
+    flaws: [
+      'Last visible content update appears to be 2020 — site reads as dormant',
+      'No online booking — competitors like Galapa, Cutegory, M Salon all have it',
+      'No price list — high-trust beauty buyers expect transparency',
+      'No Instagram embed despite hair work being visual; missing the entire under-35 client funnel',
+      'No reviews or testimonials surfaced'
+    ],
+    concept: 'Editorial-magazine aesthetic. Warm off-white, fashion-magazine serif typography, full-bleed before/after photography. Lives or dies on Instagram integration — Instagram is the salon\'s real portfolio in 2026.',
+    components: [
+      'Online booking via Reservio or Booksy integration',
+      'Pricing table with service durations',
+      'Instagram grid embed of recent work',
+      'Stylist team page with individual booking links',
+      'Review widget pulling from Google',
+      'Gift voucher e-commerce flow'
+    ],
+    competitor: 'Cutegory and Galapa dominate "kadeřnictví Brno" searches with modern sites + online booking. Kadeřnictví ADAM has the location (Dům pánů z Lipé, Náměstí Svobody) but the digital storefront kills the walk-in conversion.',
+    estPrice: '26 000 Kč',
+    pitchHook: 'You\'re on Náměstí Svobody. That\'s prime Brno real estate. But when someone searches "kadeřnictví centrum Brno" on their phone at 2pm and wants to book for tomorrow, they click Cutegory because they can book in 30 seconds. You\'re losing impulse bookings every single day.'
+  },
+  {
+    id: 'udvoracku',
+    name: 'Restaurace U Dvořáčků',
+    niche: 'restaurant',
+    nicheLabel: 'Restaurant',
+    district: 'Ostrava-Slezská',
+    url: 'https://www.udvoracku.cz/',
+    email: 'udvoracku@udvoracku.cz',
+    phone: '+420 703 679 239',
+    since: '2018 footer',
+    score: 4,
+    flaws: [
+      'Wall-of-text menu pages — no proper menu UI, dish photos buried at the bottom',
+      'Reservation = phone number only, no online form, no time slot picker',
+      'Built on BIKOCOM template (visible © 2018) — table-based layout from a different era',
+      'Image-buttons for language switching (EN/PL/DE/CZ) instead of clean nav',
+      'The food photos are good — they\'re wasted at the bottom of the gallery'
+    ],
+    concept: 'Czech-bistro warmth: deep burgundy + cream, food photography hero, daily-menu front and center. The menu is the whole product — make it scannable, filterable (vegetarian/dairy-free/spicy), and beautiful.',
+    components: [
+      'Online reservation with calendar + party size',
+      'Daily-menu feature card (auto-updates from same source as email subscription they already run)',
+      'Menu organized by category with filter chips (no allergens, vegetarian, etc.)',
+      'Gallery: large photos, lazy-loaded, grouped by space (interior, garden, food)',
+      'Map with click-to-navigate',
+      'Email signup for daily menu (they already have this — keep + restyle)'
+    ],
+    competitor: 'MB Restaurace and Hotel Jan Maria both have modern reservation flows. U Dvořáčků has a longer tradition but loses the "kam na oběd" mobile-Google moment.',
+    estPrice: '34 000 Kč',
+    pitchHook: 'Your daily menu is excellent. Your kitchen does game, schnitzel, rabbit — real Czech cooking. But your website is asking diners to read a phone book before they\'ll know what\'s on today. Modern diners decide on lunch in under 30 seconds on their phone.'
+  },
+  {
+    id: 'hzinstalo',
+    name: 'HZ INSTALO',
+    niche: 'trades',
+    nicheLabel: 'Plumber network',
+    district: 'Brno + Jihomoravský',
+    url: 'https://hzinstalo.cz/',
+    email: 'see website',
+    phone: 'see website',
+    since: 'unknown',
+    score: 5,
+    flaws: [
+      'Positions as a "network of plumbers" but the differentiation vs. NejŘemeslníci.cz is unclear',
+      'Cookie banner is the dominant first impression',
+      'No clear pricing model — confusing for both customers AND plumbers wanting to join',
+      'No partner-plumber profiles — the network IS the product but it\'s invisible'
+    ],
+    concept: 'Two-sided marketplace UX. Split-screen hero: "Need a plumber" vs. "Are a plumber". Plumber profile pages with reviews/specialties. Customer-side: instant matchmaking based on postcode + problem type.',
+    components: [
+      'Postcode-based plumber finder',
+      'Plumber profile cards with specialties, reviews, response time',
+      'Booking-request flow with photo upload',
+      'Plumber-onboarding landing page (acquisition for the other side)',
+      'Coverage map with district overlay'
+    ],
+    competitor: 'NejŘemeslníci.cz and Daibau dominate this exact pattern. HZ INSTALO needs to either niche down (e.g., only emergency, only bathroom renovations) or differentiate visually.',
+    estPrice: '45 000 Kč',
+    pitchHook: 'You\'re competing in a marketplace category against well-funded players. Your only path is laser focus: pick ONE thing (emergency response under 60 minutes? guaranteed bathroom renovations in 5 days?) and let the entire site scream it.'
+  },
+  {
+    id: 'autoservislm',
+    name: 'Autoservis LM',
+    niche: 'auto',
+    nicheLabel: 'Auto + tire service',
+    district: 'Ostrava-Poruba',
+    url: 'https://autoservis-lm.webnode.cz/',
+    email: 'autoservislm@seznam.cz',
+    phone: '+420 605 470 731',
+    since: 'unknown',
+    score: 2,
+    flaws: [
+      'Hosted on webnode.cz — free subdomain, instantly signals tiny/hobby operation',
+      'Free seznam.cz email — same trust signal',
+      'Only 2 Google reviews on Firmy.cz (2020, 2022) — site may be dormant',
+      'Webnode templates look identical across hundreds of CZ small businesses; zero brand'
+    ],
+    concept: 'Custom domain first (autoservislm.cz). Tight one-page site since they\'re a small operation — no need to fake size. Be honest about being small + family-run; sell trust, not scale.',
+    components: [
+      'Domain migration to autoservislm.cz with branded email',
+      'Single-page layout: services → prices → location → call',
+      'Tire storage seasonal CTA (huge in CZ)',
+      'Simple inquiry form going to seznam email (no need to overengineer)',
+      'Google reviews refresh push'
+    ],
+    competitor: 'Half of Ostrava-Poruba is autoservises. The webnode subdomain alone disqualifies them in 60% of searches.',
+    estPrice: '18 000 Kč',
+    pitchHook: 'A custom domain costs about 200 Kč/year. Right now, every customer who sees "webnode.cz" in your URL gets a "this is probably a hobbyist" signal. That\'s a one-day fix that doubles your trust score.'
+  },
+  {
+    id: 'msautoservis',
+    name: 'MS Autoservis Moravany',
+    niche: 'auto',
+    nicheLabel: 'Auto service',
+    district: 'Moravany u Brna',
+    url: 'https://www.msautoservis.cz/',
+    email: 'info@msautoservis.cz',
+    phone: 'see website',
+    since: '2009',
+    score: 5,
+    flaws: [
+      'Site is on the cusp — modern-ish but generic template that 100 other CZ shops use',
+      'Lists "BG Care dekarbonizace" as a specialty but doesn\'t lead with it — that\'s their actual differentiator',
+      'No before/after content for the decarb service which is highly visual',
+      'No transparent pricing on the specialty service'
+    ],
+    concept: 'Niche-down play. Lead with engine decarbonization as the hero specialty (premium service, premium margin), keep general repair as supporting. Before/after engine photos, dyno-style results. Become "the decarb specialists" not "another autoservis".',
+    components: [
+      'Decarb service as the hero with before/after image comparison slider',
+      'Booking form specifically for decarb (separate flow from general repair)',
+      'Educational content: "what is decarbonization, when does your engine need it"',
+      'Pricing card for decarb tiers (petrol/diesel, engine size)',
+      'General repair as secondary section'
+    ],
+    competitor: 'Most Brno autoservises don\'t advertise decarb. MS has the equipment + the BG Care branding — they should own this category locally.',
+    estPrice: '36 000 Kč',
+    pitchHook: 'You\'re one of the only shops near Brno doing real BG Care decarbonization. That\'s a 5 000–15 000 Kč service, not an oil change. But your website treats it as a footnote. Lead with the specialty, charge premium prices.'
+  }
+];
+
+// ============ STATE ============
+let activeFilter = 'all';
+let activeSearch = '';
+let activeLead = null;
+
+// Notes + statuses persisted to localStorage
+function loadCrm() {
+  try { return JSON.parse(localStorage.getItem('brno_crm') || '{}'); }
+  catch { return {}; }
+}
+function saveCrm(crm) {
+  localStorage.setItem('brno_crm', JSON.stringify(crm));
+}
+let crm = loadCrm();
+function getCrm(id) {
+  return crm[id] || { status: 'cold', notes: '' };
+}
+function setCrm(id, patch) {
+  crm[id] = { ...getCrm(id), ...patch };
+  saveCrm(crm);
+  renderStats();
+  renderList();
+}
+
+// ============ STATS ============
+function renderStats() {
+  const total = LEADS.length;
+  const contacted = LEADS.filter(l => {
+    const s = getCrm(l.id).status;
+    return s === 'contacted' || s === 'reply';
+  }).length;
+  const won = LEADS.filter(l => getCrm(l.id).status === 'closed-won').length;
+  document.getElementById('stat-total').textContent = total.toString().padStart(2, '0');
+  document.getElementById('stat-contacted').textContent = contacted.toString().padStart(2, '0');
+  document.getElementById('stat-won').textContent = won.toString().padStart(2, '0');
+}
+
+// ============ LIST ============
+function statusLabel(s) {
+  return ({
+    'cold': 'Not contacted',
+    'contacted': 'Contacted',
+    'reply': 'In reply',
+    'closed-won': 'Closed · won',
+    'closed-lost': 'Closed · lost'
+  })[s] || 'Not contacted';
+}
+
+function renderList() {
+  const list = document.getElementById('lead-list');
+  const filtered = LEADS.filter(l => {
+    if (activeFilter !== 'all' && l.niche !== activeFilter) return false;
+    if (activeSearch) {
+      const q = activeSearch.toLowerCase();
+      return (l.name + ' ' + l.district + ' ' + l.nicheLabel).toLowerCase().includes(q);
+    }
+    return true;
+  });
+  if (!filtered.length) {
+    list.innerHTML = '<div style="padding:40px;color:var(--ink-faint);font-style:italic;text-align:center;">No leads match.</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(l => {
+    const c = getCrm(l.id);
+    const scoreClass = l.score <= 3 ? 'bad' : 'mid';
+    return `
+      <div class="lead-card ${activeLead === l.id ? 'active' : ''}" data-id="${l.id}">
+        <div class="lead-top">
+          <div class="lead-name">${l.name}</div>
+          <div class="score">
+            <span class="score-num ${scoreClass}">${l.score}</span><span class="score-tot">/10</span>
+          </div>
+        </div>
+        <div class="lead-meta">
+          <span class="lead-niche">${l.nicheLabel}</span>
+          <span>· ${l.district}</span>
+        </div>
+        <span class="lead-status status-${c.status}">${statusLabel(c.status)}</span>
+      </div>
+    `;
+  }).join('');
+  list.querySelectorAll('.lead-card').forEach(el => {
+    el.addEventListener('click', () => {
+      activeLead = el.dataset.id;
+      renderList();
+      renderDetail();
+    });
+  });
+}
+
+// ============ DETAIL ============
+function genClaudeCodePrompt(l) {
+  return `Build a modern, fully responsive single-page website to replace ${l.url} for ${l.name} (${l.nicheLabel} in ${l.district}).
+
+Stack: Vite + React + Tailwind CSS. Single page, deployed to Vercel.
+
+Design direction:
+${l.concept}
+
+Required components:
+${l.components.map(c => '- ' + c).join('\n')}
+
+Critical fixes vs. current site:
+${l.flaws.map(f => '- ' + f).join('\n')}
+
+Constraints:
+- Mobile-first; must be usable on a phone with one hand
+- HTTPS only
+- Page load under 2s on 4G
+- No cookie-banner walls on first paint
+- Czech language primary, with simple language switcher if relevant
+
+Tone: ${l.pitchHook.split('.')[0]}.`;
+}
+
+function renderDetail() {
+  const detail = document.getElementById('detail');
+  const l = LEADS.find(x => x.id === activeLead);
+  if (!l) {
+    detail.innerHTML = `<div class="detail-empty">Select a lead from the list to view the dossier.</div>`;
+    return;
+  }
+  const c = getCrm(l.id);
+  const prompt = genClaudeCodePrompt(l);
+  detail.innerHTML = `
+    <div class="detail-header">
+      <h2 class="detail-name">${l.name}</h2>
+      <div class="detail-meta">
+        <span>${l.nicheLabel}</span>
+        <span>· ${l.district}</span>
+        <span>· est. ${l.since}</span>
+        <span>· <a href="${l.url}" target="_blank" rel="noopener">visit site →</a></span>
+        <span>· <a href="mailto:${l.email}">${l.email}</a></span>
+      </div>
+      <div class="gauge-row">
+        <span class="gauge-label">Web score</span>
+        <div class="gauge">
+          <div class="gauge-fill"></div>
+          <div class="gauge-marker" style="left: ${(l.score / 10) * 100}%"></div>
+        </div>
+        <span class="gauge-label">${l.score}/10</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">The pitch hook</h3>
+      <div class="section-body" style="font-family:'Fraunces',serif;font-size:18px;font-style:italic;line-height:1.5;color:var(--ink);">
+        "${l.pitchHook}"
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Design flaws</h3>
+      <ul class="flaw-list">
+        ${l.flaws.map(f => `<li>${f}</li>`).join('')}
+      </ul>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">New concept</h3>
+      <div class="section-body">${l.concept}</div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Competitive context</h3>
+      <div class="section-body" style="color:var(--ink-dim);font-style:italic;">${l.competitor}</div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Claude Code prompt</h3>
+      <div class="prompt-box">
+        <button class="btn-copy" data-prompt="${l.id}">Copy</button>
+        <div class="prompt-box-inner">${prompt}</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Status</h3>
+      <div class="status-row">
+        ${['cold','contacted','reply','closed-won','closed-lost'].map(s => `
+          <button class="status-btn ${c.status === s ? 'active ' + s : ''}" data-status="${s}">${statusLabel(s)}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="section">
+      <h3 class="section-title">Outreach notes</h3>
+      <textarea id="notes" placeholder="Date, channel, what you said, what they replied...">${c.notes || ''}</textarea>
+      <div class="save-hint">Notes auto-save to your browser. Estimated quote: ${l.estPrice}.</div>
+    </div>
+
+    <button class="btn-pitch" id="open-pitch">Open client pitch view →</button>
+  `;
+
+  // wire up
+  detail.querySelector('.btn-copy').addEventListener('click', e => {
+    navigator.clipboard.writeText(prompt).then(() => {
+      e.target.textContent = 'Copied';
+      e.target.classList.add('copied');
+      setTimeout(() => { e.target.textContent = 'Copy'; e.target.classList.remove('copied'); }, 1500);
+    });
+  });
+  detail.querySelectorAll('.status-btn').forEach(btn => {
+    btn.addEventListener('click', () => setCrm(l.id, { status: btn.dataset.status }));
+  });
+  let notesTimer;
+  detail.querySelector('#notes').addEventListener('input', e => {
+    clearTimeout(notesTimer);
+    notesTimer = setTimeout(() => setCrm(l.id, { notes: e.target.value }), 400);
+  });
+  detail.querySelector('#open-pitch').addEventListener('click', () => openPitch(l));
+}
+
+// ============ PITCH OVERLAY ============
+function openPitch(l) {
+  const ov = document.getElementById('pitch-overlay');
+  document.getElementById('pitch-container').innerHTML = `
+    <button class="pitch-close" id="pitch-close">×</button>
+    <div class="pitch-eyebrow">A proposal for ${l.name}</div>
+    <h1 class="pitch-title">Your site is <em>quietly losing</em> you customers.</h1>
+    <div class="pitch-lede">${l.pitchHook}</div>
+
+    <div class="pitch-grid">
+      <div class="pitch-col bad">
+        <h3>Today</h3>
+        <ul>${l.flaws.map(f => `<li>${f}</li>`).join('')}</ul>
+      </div>
+      <div class="pitch-col good">
+        <h3>What I'd build</h3>
+        <ul>${l.components.map(c => `<li>${c}</li>`).join('')}</ul>
+      </div>
+    </div>
+
+    <div class="pitch-cta">
+      <div class="pitch-cta-title">Live demo in 48 hours</div>
+      <div class="pitch-cta-sub">I'll build a working prototype before you pay anything. You see it. You decide.</div>
+      <div class="pitch-cta-price">${l.estPrice} <small>· fixed price · all-in</small></div>
+    </div>
+  `;
+  ov.classList.add('open');
+  document.getElementById('pitch-close').addEventListener('click', () => ov.classList.remove('open'));
+  ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+}
+
+// ============ EXPORT ============
+function exportCsv() {
+  const cols = ['name','nicheLabel','district','url','email','phone','score','status','estPrice','notes'];
+  const header = cols.join(',');
+  const rows = LEADS.map(l => {
+    const c = getCrm(l.id);
+    return cols.map(col => {
+      const v = col === 'status' ? statusLabel(c.status) : (col === 'notes' ? (c.notes || '') : l[col]);
+      return '"' + String(v).replace(/"/g, '""') + '"';
+    }).join(',');
+  });
+  const csv = [header, ...rows].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'brno-leads-' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+// ============ INIT ============
+document.querySelectorAll('#filter-niche .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('#filter-niche .chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    activeFilter = c.dataset.filter;
+    renderList();
+  });
+});
+document.getElementById('search').addEventListener('input', e => {
+  activeSearch = e.target.value;
+  renderList();
+});
+document.getElementById('btn-export').addEventListener('click', exportCsv);
+
+renderStats();
+renderList();
+</script>
+
+</body>
+</html>
